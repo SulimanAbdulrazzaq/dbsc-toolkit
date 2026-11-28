@@ -93,7 +93,7 @@
   },
   "dependencies": {
     "fastify-plugin": "^6.0.1",
-    "jose": "^6.2.3"
+    "jose": "^6.2.18"
   },
   "peerDependencies": {
     "@fastify/cookie": ">=11.0.0",
