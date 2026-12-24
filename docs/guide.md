@@ -213,7 +213,7 @@ It checks HTTPS, the protocol routes, server clock skew, the client SDK and the 
 | `secure` | `true`; `false` when `NODE_ENV=development` | `__Host-` cookies and the Secure flag. |
 | `maxProofBodyBytes` | 1 MiB | Largest body `install()` copies for the proof's body hash (Express, Fastify). |
 | `clientPath` | `"/dbsc-client"` | Where `install()` serves the browser SDK (Express, Fastify, Koa, node). `false` to skip. |
-| `boundCookieTtl` | 10 min | How long a bound cookie lives before the browser refreshes it. |
+| `boundCookieTtl` | 10 min | How long a bound cookie lives before the browser refreshes it. Keep it at 5 min or more: Chrome limits how often it signs, see [troubleshooting](./troubleshooting.md#chrome-stops-sending-the-bound-cookie-after-a-few-minutes). |
 | `refreshGraceMs` | 30 s | Grace after the cookie lapses, so an in-flight refresh doesn't read as logged out. See [below](#what-refreshgracems-is). |
 | `boundRegistrationWindowMs` | 5 min | How long after `bind()` a polyfill key may register. Also the default `bindOnLogin` window. |
 | `trustProxy` | `true` | `install()` sets Express `trust proxy`. **Not behind a proxy? Pass `false`**, or `X-Forwarded-For` becomes client-controlled. |

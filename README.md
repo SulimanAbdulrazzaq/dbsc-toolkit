@@ -215,6 +215,8 @@ Every session carries a `tier`. You don't gate on it directly — `requireProof(
 
 The polyfill is on by default. To run native DBSC only (Chromium 145+, no `bound` tier), pass `bound: false` — the `/dbsc-bound/*` routes don't mount and `requireProof()` relaxes to the native binding.
 
+Leave `boundCookieTtl` at its 10-minute default or set it to at least 5 minutes. Chrome refreshes the bound cookie 120 seconds before it expires and signs at most 6 times per site in 9 minutes, so a shorter lifetime runs out the quota and Chrome starts sending requests without the bound cookie. Details: [troubleshooting](./docs/troubleshooting.md#chrome-stops-sending-the-bound-cookie-after-a-few-minutes).
+
 ## Optional: DPoP for bearer tokens (RFC 9449)
 
 DBSC binds a session **cookie**. If you hand out **bearer / access tokens** for an API, those have the same replay problem a cookie does — copy the `Authorization` header, use it anywhere. DPoP closes that the same way: bind the token to a device key and require a per-request `DPoP` proof. It ships as a separate import, off the default path, so projects that don't use it pay nothing.

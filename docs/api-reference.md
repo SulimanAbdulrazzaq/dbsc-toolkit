@@ -199,7 +199,7 @@ interface DbscOptions {
   registrationPath?: string;        // default "/dbsc/registration"
   refreshPath?: string;             // default "/dbsc/refresh"
   bound?: boolean;                  // default true — false runs native DBSC only (see below)
-  boundCookieTtl?: number;          // default 600000 (10 min, in ms)
+  boundCookieTtl?: number;          // default 600000 (10 min, in ms); keep >= 300000 for Chrome's signing quota
   registrationCookieTtl?: number;   // default 86400000 (24h, in ms)
   refreshGraceMs?: number;          // default 30000 — see below (2.5.0+)
   cookieScope?: "host" | "site";    // default "host" — "site" enables multi-subdomain (2.9.0+)

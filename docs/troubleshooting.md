@@ -58,15 +58,29 @@ Open DevTools → Network → POST `/login`. Check the response:
 
 **Cookie maxAge unit mismatch.** Express's `res.cookie(..., { maxAge })` is **milliseconds**. Raw `Set-Cookie` `Max-Age` is **seconds**. Mixing them produces cookies that expire immediately. Look for `5 * 60` somewhere — it should be `5 * 60 * 1000` if using `res.cookie`.
 
+## "Chrome stops sending the bound cookie after a few minutes"
+
+Native DBSC works at first, then requests start arriving without the bound cookie, and guarded routes see no binding. It happens within minutes of login and keeps happening.
+
+### Cause
+
+`boundCookieTtl` is too short for Chrome's signing quota. Chrome refreshes a bound cookie from 120 seconds before it expires, and it signs at most 6 times per site in any 9 minutes (registration and each refresh cost one; in Chromium this is `kSigningQuota` and `kProactiveRefreshThreshold` in `net/device_bound_sessions/session_service_impl.cc`). A cookie that lives 120 seconds or less is due for refresh as soon as it is set, so Chrome refreshes on nearly every request and the quota runs out. When it does, Chrome skips the refresh and sends the request without the bound cookie.
+
+### Fix
+
+Keep `boundCookieTtl` at the 10-minute default, or at least 5 minutes. The quota is per site, so several DBSC sessions on one site share it; allow about 6.5 minutes or more in that case. If you test with Chrome's signing quota switched off, a short lifetime will look fine locally and still fail for real users.
+
 ## "Chrome registers but never refreshes"
 
 The bound cookie was set, `tier=dbsc` works for the first 10 minutes, then dies. Chrome never POSTs to `/dbsc/refresh`.
 
 ### Diagnostic
 
-Wait for the bound cookie to expire (default 10 min, or test with shorter `boundCookieTtl: 60 * 1000`). Then make a request to any in-scope URL. Check Network tab for a POST to `/dbsc/refresh`.
+Wait until about two minutes before the bound cookie expires (default 10 min); Chrome refreshes from 120 s before expiry. Then make a request to any in-scope URL and check the Network tab for a POST to `/dbsc/refresh`. To wait less, lower `boundCookieTtl` to 5 minutes, not further: below that, Chrome's signing quota runs out ([see below](#chrome-stops-sending-the-bound-cookie-after-a-few-minutes)).
 
 ### Common causes
+
+**Bound cookie lifetime too short.** See [the section above](#chrome-stops-sending-the-bound-cookie-after-a-few-minutes).
 
 **Reverse proxy + missing trust-proxy.** If you deploy on Render, Fly, Railway, Heroku, Cloudflare, or any setup that terminates HTTPS at an edge, Express's `req.protocol` returns `"http"` even though the client connected over HTTPS. The library uses `req.protocol` to build `scope.origin` in the registration response, so Chrome receives `scope.origin: "http://..."` and rejects the session per spec § 8.9 step 9 (origin must be same-site with destination). No error surfaces.
 
