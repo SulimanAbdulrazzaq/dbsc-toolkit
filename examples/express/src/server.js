@@ -130,7 +130,11 @@ const KIT_OPTIONS = {
     const u = currentUser(req);
     return u ? String(u.id) : null;
   },
-  boundCookieTtl: 60 * 1000,
+  // Chrome refreshes a bound cookie 120 s before it expires and signs at most
+  // 6 times per site in 9 minutes. A short lifetime spends that quota, and
+  // Chrome then sends requests without the bound cookie. 5 minutes leaves
+  // room for the registration and a failed refresh.
+  boundCookieTtl: 5 * 60 * 1000,
   refreshGraceMs: 30 * 1000,
   secure: true,
   cookieScope: "host",
