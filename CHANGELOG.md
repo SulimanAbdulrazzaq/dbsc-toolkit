@@ -2,6 +2,15 @@
 
 All notable changes are documented here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and the project follows [Semantic Versioning](https://semver.org/).
 
+## [2.16.3] — 2026-12-24
+
+Documentation and example release. No library code changes.
+
+### Fixed
+
+- The Express example set `boundCookieTtl` to 60 seconds, which is too short for Chrome's DBSC signing quota. Chrome refreshes a bound cookie from 120 seconds before it expires and signs at most 6 times per site in 9 minutes, so with a 60-second cookie the quota ran out within minutes and Chrome began sending requests without the bound cookie. The example now uses 5 minutes. The library default, 10 minutes, was not affected. Reported in #46.
+- The troubleshooting guide suggested testing refresh with `boundCookieTtl: 60 * 1000`. It now explains the signing quota and says to keep the lifetime at 5 minutes or more, and the README, guide and API reference point to that explanation.
+
 ## [2.16.2] — 2026-11-14
 
 Documentation release. No code changes.
